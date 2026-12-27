@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keuangan Pengajian PERMAKA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e6e2d6;
+      --teal: #0f3d3e;
+      --teal-soft: #145052;
+      --gold: #c8a45e;
+      --gold-soft: #f6efe0;
+      --text-main: #1b2424;
+      --text-muted: #647070;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Motif geometris halus pada hero banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #0b2e2f 0%, #0f3d3e 55%, #175455 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 85% 20%, rgba(200, 164, 94, 0.22), transparent 45%),
+                        radial-gradient(circle at 10% 90%, rgba(200, 164, 94, 0.14), transparent 40%);
+      pointer-events: none;
+    }
+
+    .card-warm {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(15, 61, 62, 0.05);
+    }
+
+    .input-warm {
+      background: #fdfcfa;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-warm:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 61, 62, 0.10);
+    }
+
+    .period-pill {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .period-pill:hover {
+      background: #f2efe7;
+      color: var(--teal);
+    }
+
+    .period-pill.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #ffffff;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { background: var(--teal-soft); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--teal);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 61, 62, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print, #toast { display: none !important; }
+      .hero-banner {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .hero-banner * { color: #111827 !important; }
+      .card-warm { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5">
+
+    <!-- HERO BANNER KAS PENGAJIAN (Berbeda Total dari Layout Badminton) -->
+    <header class="hero-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase" style="background: rgba(200, 164, 94, 0.2); color: #f3dfb3; border: 1px solid rgba(200, 164, 94, 0.35);">
+            <span>🕌</span>
+            <span>Buku Kas Digital</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Pengajian PERMAKA</h1>
+          <p class="text-xs sm:text-sm text-emerald-100/80 max-w-md">
+            Pencatatan infaq, donasi, setoran laba, dan pengeluaran operasional pengajian yang transparan &amp; rapi.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-4 min-w-[230px]">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Saldo Akhir Kas (<span id="heroRangeText">Semua</span>)</span>
+          <span id="sumSaldoDisplay" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight">Rp0</span>
+          <div class="flex items-center gap-3 text-[11px] font-medium pt-1 text-emerald-100/90">
+            <span>Masuk: <strong id="heroInText" class="text-emerald-300">Rp0</strong></span>
+            <span class="opacity-40">•</span>
+            <span>Keluar: <strong id="heroOutText" class="text-rose-300">Rp0</strong></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LAYOUT 2 KOLOM: KIRI (FORM INPUT LANGSUNG) | KANAN (RINGKASAN & RIWAYAT) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- KOLOM KIRI: FORM CATAT TRANSAKSI LANGSUNG -->
+      <aside class="lg:col-span-4 space-y-4 no-print">
+        <section class="card-warm rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Catat Kas Baru</h2>
+              <p class="text-xs text-slate-500">Pilih masuk atau keluar di bawah</p>
+            </div>
+            <span class="w-9 h-9 rounded-2xl flex items-center justify-center text-base" style="background: var(--gold-soft); color: #8c6b27;">✍️</span>
+          </div>
+
+          <form id="txForm" class="space-y-3">
+            <!-- Toggle Tipe -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: #f2efe7;">
+              <button id="typeInBtn" type="button" class="py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 shadow-sm">+ Pemasukan</button>
+              <button id="typeOutBtn" type="button" class="py-2 rounded-xl text-xs font-bold text-slate-500">− Pengeluaran</button>
+            </div>
+
+            <div>
+              <label for="txDate" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tanggal</label>
+              <input id="txDate" type="date" class="input-warm w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold" required />
+            </div>
+
+            <div>
+              <label for="txCategory" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori</label>
+              <select id="txCategory" class="input-warm w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold"></select>
+            </div>
+
+            <div>
+              <label for="txDesc" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Keterangan</label>
+              <input id="txDesc" type="text" placeholder="Cth: Infaq malam Jumat / Snack" class="input-warm w-full rounded-xl px-3.5 py-2.5 text-sm font-medium" required />
+            </div>
+
+            <div>
+              <label for="txAmount" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nominal (Rp)</label>
+              <input id="txAmount" type="number" inputmode="numeric" min="1" step="any" placeholder="50000" class="input-warm w-full rounded-xl px-3.5 py-2.5 text-sm font-bold" required />
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3 rounded-2xl text-sm font-bold shadow-sm">
+              Simpan ke Buku Kas
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-dashed border-stone-200 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="cloudPullBtn" type="button" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+                ⬇ Tarik Data
+              </button>
+              <button id="cloudPushBtn" type="button" class="btn-primary py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm">
+                ⬆ Simpan Data
+              </button>
+            </div>
+            <p id="cloudStatusText" class="text-[11px] text-center text-slate-400">
+              Terhubung otomatis ke Google Sheets &amp; Google Drive.
+            </p>
+          </div>
+        </section>
+
+        <!-- PANEL EKSPOR & BAGIKAN -->
+        <section class="card-warm rounded-3xl p-4 space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">Bagikan &amp; Arsip Laporan</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="exportCsvBtn" type="button" class="flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700">
+              <span class="text-base">📊</span>
+              <span>CSV</span>
+            </button>
+            <button id="exportPdfBtn" type="button" class="flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl border border-slate-200 hover:bg-slate-50 text-[11px] font-bold text-slate-700">
+              <span class="text-base">📄</span>
+              <span>Cetak PDF</span>
+            </button>
+            <button id="shareWaBtn" type="button" class="flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800">
+              <span class="text-base">💬</span>
+              <span>Kirim WA</span>
+            </button>
+          </div>
+          <a href="https://drive.google.com/drive/folders/1ymMznJMCIaFztSqFd-4q-0uxDboLKWoL?hl=ID" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-800 flex items-center justify-center gap-1.5">
+            <span>📁</span>
+            <span>Buka Folder PDF (Google Drive)</span>
+          </a>
+        </section>
+      </aside>
+
+      <!-- KOLOM KANAN: FILTER PERIODE, RINGKASAN & RIWAYAT KARTU -->
+      <main class="lg:col-span-8 space-y-4">
+
+        <!-- BAR FILTER PERIODE (PIL HORIZONTAL) -->
+        <section class="card-warm rounded-3xl p-4 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1 p-1 rounded-full" style="background: #f2efe7;">
+              <button type="button" data-period="all" class="period-pill active">Semua</button>
+              <button type="button" data-period="daily" class="period-pill">Harian</button>
+              <button type="button" data-period="weekly" class="period-pill">Mingguan</button>
+              <button type="button" data-period="monthly" class="period-pill">Bulanan</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="filterDate" type="date" class="hidden input-warm rounded-xl px-3 py-1.5 text-xs font-semibold" />
+              <input id="filterWeekRef" type="date" class="hidden input-warm rounded-xl px-3 py-1.5 text-xs font-semibold" />
+              <input id="filterMonth" type="month" class="hidden input-warm rounded-xl px-3 py-1.5 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input id="searchInput" type="text" placeholder="Cari keterangan infaq, donasi, atau pengeluaran..." class="input-warm w-full rounded-2xl pl-9 pr-4 py-2.5 text-xs sm:text-sm" />
+          </div>
+        </section>
+
+        <!-- 3 KARTU RINGKASAN RINGKAS (BISA DIKLIK UNTUK FILTER) -->
+        <section class="grid grid-cols-3 gap-3">
+          <button id="cardFilterIn" type="button" class="card-warm rounded-2xl p-4 text-left transition hover:border-emerald-400 cursor-pointer" title="Klik untuk lihat Pemasukan saja">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Masuk</p>
+            <p id="sumInDisplay" class="text-sm sm:text-lg font-extrabold text-emerald-800 mt-1 tabular-nums">Rp0</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Klik filter masuk</p>
+          </button>
+          <button id="cardFilterOut" type="button" class="card-warm rounded-2xl p-4 text-left transition hover:border-rose-400 cursor-pointer" title="Klik untuk lihat Pengeluaran saja">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-600">Total Keluar</p>
+            <p id="sumOutDisplay" class="text-sm sm:text-lg font-extrabold text-rose-600 mt-1 tabular-nums">Rp0</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Klik filter keluar</p>
+          </button>
+          <button id="cardFilterAll" type="button" class="card-warm rounded-2xl p-4 text-left transition hover:border-teal-700 cursor-pointer" title="Klik untuk lihat Semua catatan">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Catatan</p>
+            <p id="sumCountDisplay" class="text-sm sm:text-lg font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 hidden sm:block">Klik lihat semua</p>
+          </button>
+        </section>
+
+        <!-- DAFTAR RIWAYAT TRANSAKSI (MODEL KARTU BERSIH) -->
+        <section class="card-warm rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Riwayat Kas Pengajian</h2>
+            <span id="periodRangeLabel" class="text-[11px] font-semibold px-3 py-1 rounded-full" style="background: var(--gold-soft); color: #7b5d21;">Semua Waktu</span>
+          </div>
+
+          <div id="txListContainer" class="divide-y divide-stone-100"></div>
+
+          <div id="emptyTxState" class="hidden py-12 text-center space-y-2">
+            <div class="text-3xl">📖</div>
+            <p class="text-sm font-semibold text-slate-600">Belum ada catatan pada periode ini</p>
+            <p class="text-xs text-slate-400">Gunakan form <strong>Catat Kas Baru</strong> untuk menambahkan infaq atau pengeluaran.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "pengajian_permaka_kas_v1";
+      const CLOUD_URL_KEY = "pengajian_permaka_cloud_url_v1";
+      const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbyXiMxLA_zhDG15oi-kkTZjvOM480nWjDE2tHvTMe0Z_MnLYuOQ69lyN6QBgZdWTQC_2g/exec";
+      const IN_CATEGORIES = [
+        "Infaq / Kas Rutin",
+        "Setoran Laba Kok PB Permaka",
+        "Donasi / Sumbangan",
+        "Pemasukan Lainnya",
+      ];
+      const OUT_CATEGORIES = [
+        "Konsumsi / Snack",
+        "Honor Ustadz / Penceramah",
+        "Perlengkapan & Kebersihan",
+        "Santunan / Sosial",
+        "Pengeluaran Lainnya",
+      ];
+
+      let transactions = [];
+      let activePeriod = "all";
+      let activeTypeFilter = "all"; // 'all' | 'in' | 'out'
+      let currentTxType = "in";
+      let toastTimer = null;
+
+      function formatRp(num) {
+        const val = Math.round(Number(num) || 0);
+        return (val < 0 ? "-Rp" : "Rp") + Math.abs(val).toLocaleString("id-ID");
+      }
+
+      function getTodayISO() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+      }
+
+      function saveData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); } catch (e) {}
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) transactions = JSON.parse(raw) || [];
+        } catch (e) {}
+      }
+
+      // Form Elements
+      const txDate = document.getElementById("txDate");
+      const txCategory = document.getElementById("txCategory");
+      const txDesc = document.getElementById("txDesc");
+      const txAmount = document.getElementById("txAmount");
+      const typeInBtn = document.getElementById("typeInBtn");
+      const typeOutBtn = document.getElementById("typeOutBtn");
+
+      function populateCategories(type) {
+        const cats = type === "in" ? IN_CATEGORIES : OUT_CATEGORIES;
+        txCategory.innerHTML = cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      }
+
+      function setTxType(type) {
+        currentTxType = type;
+        const isIn = type === "in";
+        typeInBtn.className = isIn
+          ? "py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 shadow-sm"
+          : "py-2 rounded-xl text-xs font-bold text-slate-500";
+        typeOutBtn.className = !isIn
+          ? "py-2 rounded-xl text-xs font-bold bg-white text-rose-600 shadow-sm"
+          : "py-2 rounded-xl text-xs font-bold text-slate-500";
+        populateCategories(type);
+      }
+
+      typeInBtn.addEventListener("click", () => setTxType("in"));
+      typeOutBtn.addEventListener("click", () => setTxType("out"));
+
+      document.getElementById("txForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Math.max(0, Number(txAmount.value) || 0);
+        if (amount <= 0) return;
+
+        transactions.push({
+          id: Date.now(),
+          date: txDate.value,
+          type: currentTxType,
+          category: txCategory.value,
+          desc: txDesc.value.trim(),
+          amount,
+        });
+
+        txDesc.value = "";
+        txAmount.value = "";
+        saveData();
+        renderReport();
+        showToast("Catatan berhasil disimpan ✅");
+      });
+
+      // Filter Periode
+      const filterDate = document.getElementById("filterDate");
+      const filterWeekRef = document.getElementById("filterWeekRef");
+      const filterMonth = document.getElementById("filterMonth");
+      const searchInput = document.getElementById("searchInput");
+
+      filterDate.value = getTodayISO();
+      filterWeekRef.value = getTodayISO();
+      filterMonth.value = getTodayISO().slice(0, 7);
+      txDate.value = getTodayISO();
+
+      const periodBtns = document.querySelectorAll("[data-period]");
+      function setPeriod(period, dateValue) {
+        activePeriod = period;
+        periodBtns.forEach((b) => b.classList.toggle("active", b.getAttribute("data-period") === period));
+        filterDate.classList.toggle("hidden", activePeriod !== "daily");
+        filterWeekRef.classList.toggle("hidden", activePeriod !== "weekly");
+        filterMonth.classList.toggle("hidden", activePeriod !== "monthly");
+        if (dateValue && period === "daily") {
+          filterDate.value = dateValue;
+        }
+        renderReport();
+      }
+      periodBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setPeriod(btn.getAttribute("data-period"));
+        });
+      });
+
+      // Klik kartu ringkasan untuk filter tipe transaksi
+      const cardFilterIn = document.getElementById("cardFilterIn");
+      const cardFilterOut = document.getElementById("cardFilterOut");
+      const cardFilterAll = document.getElementById("cardFilterAll");
+
+      function updateCardFilterUI() {
+        cardFilterIn.style.borderColor = activeTypeFilter === "in" ? "#059669" : "";
+        cardFilterIn.style.boxShadow = activeTypeFilter === "in" ? "0 0 0 2px rgba(5,150,105,0.2)" : "";
+        cardFilterOut.style.borderColor = activeTypeFilter === "out" ? "#e11d48" : "";
+        cardFilterOut.style.boxShadow = activeTypeFilter === "out" ? "0 0 0 2px rgba(225,29,72,0.2)" : "";
+        cardFilterAll.style.borderColor = activeTypeFilter === "all" ? "#0f3d3e" : "";
+        cardFilterAll.style.boxShadow = activeTypeFilter === "all" ? "0 0 0 2px rgba(15,61,62,0.18)" : "";
+      }
+
+      cardFilterIn.addEventListener("click", () => {
+        activeTypeFilter = activeTypeFilter === "in" ? "all" : "in";
+        renderReport();
+      });
+      cardFilterOut.addEventListener("click", () => {
+        activeTypeFilter = activeTypeFilter === "out" ? "all" : "out";
+        renderReport();
+      });
+      cardFilterAll.addEventListener("click", () => {
+        activeTypeFilter = "all";
+        renderReport();
+      });
+
+      [filterDate, filterWeekRef, filterMonth, searchInput].forEach((el) => {
+        el.addEventListener("input", renderReport);
+        el.addEventListener("change", renderReport);
+      });
+
+      function getFilteredData() {
+        const q = (searchInput.value || "").trim().toLowerCase();
+        let rangeLabel = "Semua Waktu";
+        let fileTag = "Semua";
+
+        const filtered = transactions.filter((t) => {
+          const matchSearch =
+            !q ||
+            (t.desc || "").toLowerCase().includes(q) ||
+            (t.category || "").toLowerCase().includes(q);
+          if (!matchSearch) return false;
+
+          if (activePeriod === "daily") {
+            rangeLabel = filterDate.value;
+            fileTag = `Harian-${filterDate.value}`;
+            return t.date === filterDate.value;
+          }
+          if (activePeriod === "weekly") {
+            const ref = new Date(filterWeekRef.value + "T00:00:00");
+            const start = new Date(ref);
+            start.setDate(ref.getDate() - 6);
+            const tDate = new Date(t.date + "T00:00:00");
+            const pad = (n) => String(n).padStart(2, "0");
+            const sStr = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`;
+            rangeLabel = `${sStr} s/d ${filterWeekRef.value}`;
+            fileTag = `Mingguan-${filterWeekRef.value}`;
+            return tDate >= start && tDate <= ref;
+          }
+          if (activePeriod === "monthly") {
+            rangeLabel = `Bulan ${filterMonth.value}`;
+            fileTag = `Bulanan-${filterMonth.value}`;
+            return (t.date || "").startsWith(filterMonth.value);
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || 0) - (a.id || 0));
+        return { list: filtered, rangeLabel, fileTag };
+      }
+
+      function computeSummary(list) {
+        let totalIn = 0;
+        let totalOut = 0;
+        list.forEach((t) => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === "in") totalIn += amt;
+          else totalOut += amt;
+        });
+        return { totalIn, totalOut, saldo: totalIn - totalOut };
+      }
+
+      function renderReport() {
+        const { list, rangeLabel } = getFilteredData();
+        const s = computeSummary(list);
+        updateCardFilterUI();
+
+        const displayedList = activeTypeFilter === "all"
+          ? list
+          : list.filter((t) => t.type === activeTypeFilter);
+
+        document.getElementById("periodRangeLabel").textContent = rangeLabel;
+        document.getElementById("heroRangeText").textContent = rangeLabel;
+        document.getElementById("sumSaldoDisplay").textContent = formatRp(s.saldo);
+        document.getElementById("heroInText").textContent = formatRp(s.totalIn);
+        document.getElementById("heroOutText").textContent = formatRp(s.totalOut);
+        document.getElementById("sumInDisplay").textContent = formatRp(s.totalIn);
+        document.getElementById("sumOutDisplay").textContent = formatRp(s.totalOut);
+        document.getElementById("sumCountDisplay").textContent = list.length;
+
+        const container = document.getElementById("txListContainer");
+        const emptyState = document.getElementById("emptyTxState");
+        container.innerHTML = "";
+        emptyState.classList.toggle("hidden", displayedList.length > 0);
+
+        displayedList.forEach((t) => {
+          const isIn = t.type === "in";
+          const row = document.createElement("div");
+          row.className = "py-3.5 flex items-center justify-between gap-3";
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0 ${isIn ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}">
+                ${isIn ? "↓" : "↑"}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-900 truncate">${t.desc}</p>
+                <p class="text-[11px] text-slate-500 truncate">
+                  <button type="button" data-pick-date="${t.date}" class="pick-date-btn underline decoration-dotted font-semibold text-teal-800 hover:text-teal-600" title="Klik untuk lihat transaksi tanggal ini saja">${t.date}</button>
+                  • ${t.category || "-"}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-sm font-extrabold tabular-nums ${isIn ? "text-emerald-700" : "text-rose-600"}">
+                ${isIn ? "+" : "−"}${formatRp(t.amount)}
+              </span>
+              <button type="button" data-del-id="${t.id}" class="del-tx-btn no-print w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 text-xs font-bold flex items-center justify-center" title="Hapus catatan">✕</button>
+            </div>
+          `;
+          row.querySelector(".pick-date-btn").addEventListener("click", () => {
+            activeTypeFilter = "all";
+            setPeriod("daily", t.date);
+            showToast(`Menampilkan transaksi tanggal ${t.date}`);
+          });
+          row.querySelector(".del-tx-btn").addEventListener("click", () => {
+            transactions = transactions.filter((x) => x.id !== t.id);
+            saveData();
+            renderReport();
+            showToast("Catatan dihapus");
+          });
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const { list, fileTag } = getFilteredData();
+        if (list.length === 0) {
+          showToast("Tidak ada data untuk diekspor!");
+          return;
+        }
+        const rows = [["Tanggal", "Kategori", "Keterangan", "Tipe", "Nominal (Rp)"]];
+        list.forEach((t) => {
+          rows.push([
+            t.date,
+            t.category || "-",
+            t.desc,
+            t.type === "in" ? "Pemasukan" : "Pengeluaran",
+            t.amount,
+          ]);
+        });
+        const csvContent = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Kas-Pengajian-PERMAKA-${fileTag}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("File CSV berhasil diunduh! ✅");
+      });
+
+      document.getElementById("exportPdfBtn").addEventListener("click", async () => {
+        const { list, rangeLabel, fileTag } = getFilteredData();
+        const s = computeSummary(list);
+        const fileName = `Kas-Pengajian-PERMAKA-${fileTag}`;
+        const url = DEFAULT_CLOUD_URL;
+
+        const rowsHtml = list.length === 0
+          ? `<tr><td colspan="4" style="text-align:center;padding:12px;">Belum ada transaksi pada periode ini.</td></tr>`
+          : list.map((t) => `
+              <tr>
+                <td style="padding:7px;border:1px solid #cbd5e1;">${t.date}</td>
+                <td style="padding:7px;border:1px solid #cbd5e1;"><strong>${t.desc}</strong><div style="font-size:10px;color:#64748b;">${t.category || "-"}</div></td>
+                <td style="padding:7px;border:1px solid #cbd5e1;">${t.type === "in" ? "Pemasukan" : "Pengeluaran"}</td>
+                <td style="padding:7px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;">${t.type === "in" ? "+" : "−"}${formatRp(t.amount)}</td>
+              </tr>`).join("");
+
+        const htmlReport = `
+          <div style="font-family:Arial,sans-serif;color:#0f172a;padding:16px;">
+            <h2 style="margin:0 0 4px;">PENGAJIAN PERMAKA — LAPORAN BUKU KAS</h2>
+            <p style="margin:0 0 14px;font-size:12px;color:#475569;">Periode: ${rangeLabel}</p>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px;">
+              <tr>
+                <td style="padding:8px;border:1px solid #cbd5e1;background:#ecfdf5;"><strong>Total Pemasukan</strong><br>${formatRp(s.totalIn)}</td>
+                <td style="padding:8px;border:1px solid #cbd5e1;background:#fff1f2;"><strong>Total Pengeluaran</strong><br>${formatRp(s.totalOut)}</td>
+                <td style="padding:8px;border:1px solid #cbd5e1;background:#f8fafc;"><strong>Saldo Akhir Kas</strong><br>${formatRp(s.saldo)}</td>
+              </tr>
+            </table>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="padding:7px;border:1px solid #cbd5e1;text-align:left;">Tanggal</th>
+                  <th style="padding:7px;border:1px solid #cbd5e1;text-align:left;">Keterangan &amp; Kategori</th>
+                  <th style="padding:7px;border:1px solid #cbd5e1;text-align:left;">Tipe</th>
+                  <th style="padding:7px;border:1px solid #cbd5e1;text-align:right;">Nominal</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>`;
+
+        if (!url) {
+          const prevTitle = document.title;
+          document.title = fileName;
+          window.print();
+          setTimeout(() => { document.title = prevTitle; }, 400);
+          return;
+        }
+
+        showToast("Menyimpan PDF ke Google Drive...");
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "savePdf", filename: fileName, html: htmlReport }),
+          });
+          const json = await res.json();
+          if (json.status === "ok") {
+            showToast(`PDF "${json.fileName}" tersimpan di Drive! ✅`);
+            if (json.fileUrl) {
+              window.open(json.fileUrl, "_blank", "noopener,noreferrer");
+            }
+          } else {
+            throw new Error(json.message || "Gagal simpan PDF");
+          }
+        } catch (err) {
+          showToast("Gagal auto-PDF ke Drive. Membuka cetak manual...");
+          const prevTitle = document.title;
+          document.title = fileName;
+          setTimeout(() => {
+            window.print();
+            document.title = prevTitle;
+          }, 250);
+        }
+      });
+
+      document.getElementById("shareWaBtn").addEventListener("click", () => {
+        const { list, rangeLabel } = getFilteredData();
+        const s = computeSummary(list);
+        const lines = [
+          `🕌 *LAPORAN KAS PENGAJIAN PERMAKA*`,
+          `📅 Periode: ${rangeLabel}`,
+          ``,
+          `✅ Total Pemasukan: ${formatRp(s.totalIn)}`,
+          `💸 Total Pengeluaran: ${formatRp(s.totalOut)}`,
+          `💰 Saldo Akhir Kas: *${formatRp(s.saldo)}*`,
+        ];
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+      });
+
+      // Sinkronisasi Cloud (Google Sheets via Apps Script)
+      const cloudPullBtn = document.getElementById("cloudPullBtn");
+      const cloudPushBtn = document.getElementById("cloudPushBtn");
+      const cloudStatusText = document.getElementById("cloudStatusText");
+
+      cloudPushBtn.addEventListener("click", async () => {
+        const url = DEFAULT_CLOUD_URL;
+        try {
+          cloudPushBtn.disabled = true;
+          cloudStatusText.textContent = "Menyimpan data ke Google Sheets...";
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ pengajianTransactions: transactions }),
+          });
+          const json = await res.json();
+          if (json.status === "ok") {
+            const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            cloudStatusText.textContent = `Data tersimpan pukul ${now} WIB.`;
+            showToast("Data berhasil disimpan ke Google Sheets! ✅");
+          } else {
+            throw new Error(json.message || "Gagal simpan");
+          }
+        } catch (e) {
+          cloudStatusText.textContent = "Gagal simpan. Cek koneksi atau akses 'Anyone' di Apps Script.";
+          showToast("Gagal menyimpan data!");
+        } finally {
+          cloudPushBtn.disabled = false;
+        }
+      });
+
+      cloudPullBtn.addEventListener("click", async () => {
+        const url = DEFAULT_CLOUD_URL;
+        try {
+          cloudPullBtn.disabled = true;
+          cloudStatusText.textContent = "Menarik data dari Google Sheets...";
+          const res = await fetch(url);
+          const json = await res.json();
+          if (json.status === "ok" && json.data && Array.isArray(json.data.pengajianTransactions)) {
+            transactions = json.data.pengajianTransactions;
+            saveData();
+            renderReport();
+            const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            cloudStatusText.textContent = `Data ditarik pukul ${now} WIB.`;
+            showToast("Data terbaru berhasil ditarik! ✅");
+          } else {
+            throw new Error("Data kosong");
+          }
+        } catch (e) {
+          cloudStatusText.textContent = "Gagal menarik data. Pastikan sudah pernah Simpan Data.";
+          showToast("Gagal menarik data!");
+        } finally {
+          cloudPullBtn.disabled = false;
+        }
+      });
+
+      // Init
+      loadData();
+      setTxType("in");
+      renderReport();
+    })();
+  </script>
+</body>
+</html>
